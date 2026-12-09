@@ -1,4 +1,19 @@
+# Visual Studio / CMake
 /.vs/
 /out/
 /build/
 /CMakeUserPresets.json
+CMakeCache.txt
+CMakeFiles/
+
+# 编译产物
+*.exe
+*.obj
+*.o
+*.pdb
+*.ilk
+*.idb
+
+# 运行期备份与临时文件
+*.bak
+*.tmp
