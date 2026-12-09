@@ -1,23 +1,4 @@
-﻿################################################################################
-# 此 .gitignore 文件已由 Microsoft(R) Visual Studio 自动创建。
-################################################################################
-
-/.vs
-/奶茶店商品库存管理系统/.vs/奶茶店商品库存管理系统.slnx/v18
-/奶茶店商品库存管理系统/.vs/奶茶店商品库存管理系统.slnx/FileContentIndex
-/奶茶店商品库存管理系统/x64/Debug
-/奶茶店商品库存管理系统/奶茶店商品库存管理系统/x64/Debug/奶茶店商品库存管理系统.tlog
-/奶茶店商品库存管理系统/奶茶店商品库存管理系统/x64/Debug/main.cpp.obj.dt.d.json
-/奶茶店商品库存管理系统/奶茶店商品库存管理系统/x64/Debug/main.cpp.obj.dt.module.json
-/奶茶店商品库存管理系统/奶茶店商品库存管理系统/x64/Debug/是.cpp.obj.dt.module.json.command
-/奶茶店商品库存管理系统/奶茶店商品库存管理系统/x64/Debug/奶茶店商品库存管理系统.Build.CppClean.log
-/奶茶店商品库存管理系统/奶茶店商品库存管理系统/x64/Debug/vc145.idb
-/奶茶店商品库存管理系统/奶茶店商品库存管理系统/x64/Debug/main.cpp.obj.dt.module.json.command
-/奶茶店商品库存管理系统/奶茶店商品库存管理系统/x64/Debug/main.obj
-/奶茶店商品库存管理系统/奶茶店商品库存管理系统/x64/Debug/vc145.pdb
-/奶茶店商品库存管理系统/奶茶店商品库存管理系统/x64/Debug/奶茶店商品库存管理系统.log
-/奶茶店商品库存管理系统/奶茶店商品库存管理系统/x64/Debug/奶茶店商品库存管理系统.ilk
-/奶茶店商品库存管理系统/奶茶店商品库存管理系统/x64/Debug/奶茶店商品库存管理系统.exe.recipe
-/奶茶店商品库存管理系统/奶茶店商品库存管理系统/x64/Debug/奶茶店商品库存管理系统.vcxproj.FileListAbsolute.txt
-/奶茶店商品库存管理系统/奶茶店商品库存管理系统/x64/Debug/是.cpp.obj.dt.d.json
-/奶茶店商品库存管理系统/奶茶店商品库存管理系统/x64/Debug/是.cpp.obj.dt.module.json
+/.vs/
+/out/
+/build/
+/CMakeUserPresets.json
