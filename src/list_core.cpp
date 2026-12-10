@@ -1,13 +1,13 @@
 #include "../include/product.h"
 
-// 创建空链表，返回哨兵头结点
+// 创建只含头结点的空链表，头结点不存商品
 LinkList createList() {
     Node* head = new Node;
     head->next = nullptr;
     return head;
 }
 
-// 按商品数据申请一个结点
+// 按商品数据创建结点，next 初始为空
 Node* createNode(const Product& p) {
     Node* node = new Node;
     node->data = p;
@@ -15,7 +15,7 @@ Node* createNode(const Product& p) {
     return node;
 }
 
-// 尾插法追加商品
+// 遍历到尾部再挂接，保持商品的插入顺序
 void insertTail(LinkList head, const Product& p) {
     Node* tail = head;
     while (tail->next) tail = tail->next;
@@ -29,6 +29,7 @@ int listLength(LinkList head) {
     return n;
 }
 
+// 头结点后面没有数据结点即为空表
 bool isEmpty(LinkList head) {
     return head->next == nullptr;
 }
