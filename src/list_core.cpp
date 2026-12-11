@@ -41,14 +41,14 @@ Node* findById(LinkList head, int id) {
     return nullptr;
 }
 
-// 查找编号结点的前驱，删除时用它断链
+// 查找编号结点的前驱；首个数据结点的前驱是 head，未找到返回 nullptr
 Node* findPrevById(LinkList head, int id) {
     for (Node* p = head; p->next; p = p->next)
         if (p->next->data.id == id) return p;
     return nullptr;
 }
 
-// 按名称精确查找
+// 按名称精确查找，未找到返回 nullptr
 Node* findByName(LinkList head, const std::string& name) {
     for (Node* p = head->next; p; p = p->next)
         if (p->data.name == name) return p;
