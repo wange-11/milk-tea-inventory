@@ -2,6 +2,7 @@
 
 #include <fstream>
 #include <iomanip>
+#include <iostream>
 #include <sstream>
 
 // 单价格式化为固定两位小数，用于保存与统计输出
@@ -49,4 +50,41 @@ bool parseLine(const std::string& line, Product& p) {
     p.price = price;
     p.stock = stock;
     return true;
+}
+
+// 逐行加载数据文件，返回成功加载的条数；文件打不开返回 -1
+// 空行与 # 注释行静默跳过；格式错误与重复编号逐行提示行号后跳过
+int loadFromFile(LinkList head, const std::string& path) {
+    std::ifstream in(path);
+    if (!in) return -1;
+
+    std::string line;
+    int loaded = 0;
+    int lineNo = 0;
+    while (std::getline(in, line)) {
+        ++lineNo;
+
+        // 去掉 Windows 换行残留的回车符
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+
+        // 空行与 # 注释行静默跳过，不占提示
+        const size_t start = line.find_first_not_of(" \t");
+        if (start == std::string::npos || line[start] == '#') continue;
+
+        Product p;
+        if (!parseLine(line, p)) {
+            std::cout << "第 " << lineNo << " 行格式有误，已跳过\n";
+            continue;
+        }
+
+        // 查重放在这里而不是 parseLine，因为只有整张表才知道编号是否已存在
+        if (findById(head, p.id)) {
+            std::cout << "第 " << lineNo << " 行编号 " << p.id << " 重复，已跳过\n";
+            continue;
+        }
+
+        insertTail(head, p);
+        ++loaded;
+    }
+    return loaded;
 }
