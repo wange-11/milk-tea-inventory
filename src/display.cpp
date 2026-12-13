@@ -92,11 +92,11 @@ void printProduct(const Product& p) {
               << padLeft(std::to_string(p.stock), W_STOCK) << std::endl;
 }
 
-// 打印全表：先判空表，空表给友好提示而不是打一个空表头；
+// 打印全表：先判空表，空表给友好提示而不是打一个空表头（措辞与接口说明一致）；
 // 非空表沿单链表逐结点打印，遍历不修改链表
 void printList(LinkList head) {
     if (isEmpty(head)) {
-        std::cout << "（暂无商品记录）" << std::endl;
+        std::cout << "（当前没有商品）" << std::endl;
         return;
     }
     printHeader();
