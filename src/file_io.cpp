@@ -88,3 +88,42 @@ int loadFromFile(LinkList head, const std::string& path) {
     }
     return loaded;
 }
+
+// 覆盖写入数据文件：每个数据结点一行，单价用 formatPrice 固定两位小数
+// 从 head->next 开始遍历，哨兵头结点不写入
+bool saveToFile(LinkList head, const std::string& path) {
+    std::ofstream out(path);
+    if (!out) return false;
+
+    for (Node* p = head->next; p; p = p->next) {
+        out << p->data.id << ' '
+            << p->data.name << ' '
+            << formatPrice(p->data.price) << ' '
+            << p->data.stock << '\n';
+    }
+
+    out.close();
+    return !out.fail();
+}
+
+// 把原文件按字节复制为 .bak；二进制方式避免换行符被改写
+bool backupFile(const std::string& path) {
+    std::ifstream in(path, std::ios::binary);
+    if (!in) return false;
+
+    std::ofstream out(path + ".bak", std::ios::binary);
+    if (!out) return false;
+
+    out << in.rdbuf();
+    out.close();
+    return !out.fail();
+}
+
+// 先备份再清空重读；备份失败时直接返回，不动链表里的数据
+bool reloadFromFile(LinkList head, const std::string& path) {
+    if (!fileExists(path)) return false;
+    if (!backupFile(path)) return false;
+
+    clearList(head);
+    return loadFromFile(head, path) >= 0;
+}
