@@ -5,8 +5,7 @@
 //       键盘输入（readInt 等，接口已在 product.h 冻结）。
 // 进度：按方案阶段化实现——12/11 交付 queryById、queryAll；
 //       12/13 补齐 queryByName/queryByStockRange/menuQuery，查询完整；
-//       12/14 交付 addProduct（编号唯一校验后尾插并置 dirty）；
-//       deleteProduct/updateProduct 于 12/15 补齐。
+//       addProduct/deleteProduct/updateProduct 于 12/14-12/15 补齐。
 // ============================================================
 
 #include "../include/product.h"
@@ -135,36 +134,4 @@ void menuQuery(LinkList head) {
         pauseScreen();
         clearScreen();
     }
-}
-
-// 增加商品：先读编号并做唯一性校验（findById 命中即拒绝），再依次读
-// 名称、单价、库存，全部合法后才 insertTail 尾插并置 dirty。任一步输入
-// 失败（含输入流关闭）都给失败提示并安全返回，不置 dirty、不产生半成品
-// 结点。编号唯一是数据文件"编号唯一"约束的入口防线；取值范围与名称合法性
-// 由 readInt/readDouble/readName 统一校验，本函数不重复实现。
-void addProduct(LinkList head, bool& dirty) {
-    Product p{};
-    if (!readInt("请输入新商品编号：", 1, INT_MAX, p.id)) {
-        showTip(false, "输入无效或已关闭，取消增加");
-        return;
-    }
-    if (findById(head, p.id)) {
-        showTip(false, "编号 " + std::to_string(p.id) + " 已存在，不能重复添加");
-        return;
-    }
-    if (!readName("请输入商品名称（非空、无空格、不超过 20 个字符）：", p.name)) {
-        showTip(false, "输入无效或已关闭，取消增加");
-        return;
-    }
-    if (!readDouble("请输入单价（不小于 0）：", 0, INT_MAX, p.price)) {
-        showTip(false, "输入无效或已关闭，取消增加");
-        return;
-    }
-    if (!readInt("请输入库存（不小于 0）：", 0, INT_MAX, p.stock)) {
-        showTip(false, "输入无效或已关闭，取消增加");
-        return;
-    }
-    insertTail(head, p);
-    dirty = true;
-    showTip(true, "商品「" + p.name + "」已添加，编号 " + std::to_string(p.id));
 }
