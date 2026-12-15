@@ -1,5 +1,7 @@
 #include "../include/product.h"
 
+#include <iostream>
+
 // ===================== 比较函数 =====================
 // 比较函数约定：a 应排在 b 前面时返回 true（升序语义）。
 // 降序不另写比较函数，由 sortList 的 ascending 参数翻转判定。
@@ -77,4 +79,50 @@ void sortList(LinkList head, Compare cmp, bool ascending) {
     }
 
     head->next = sorted;             // 把排好的链表接回原来的头结点后面
+}
+
+// ===================== 排序子菜单 =====================
+// 让用户选择排序字段（编号/名称/单价/库存）与升降序，调用 sortList 完成排序。
+// 参数：
+//   head  —— 带头结点的单链表头指针
+//   dirty —— 未保存标记，排序改变了链表顺序，成功后置为 true
+void menuSort(LinkList head, bool& dirty) {
+    // 空表直接提示，避免进入无意义的子菜单
+    if (isEmpty(head)) {
+        showTip(false, "当前没有商品，无法排序");
+        return;
+    }
+
+    std::cout << "\n-- 排序商品 --\n";
+    std::cout << "1 按编号   2 按名称   3 按单价   4 按库存   0 返回\n";
+
+    int field = 0;
+    if (!readInt("请选择排序字段（0-4）：", 0, 4, field)) {
+        return;                       // 输入结束
+    }
+    if (field == 0) {
+        return;                       // 返回主菜单
+    }
+
+    int order = 0;
+    if (!readInt("1 升序   2 降序，请选择：", 1, 2, order)) {
+        return;
+    }
+
+    Compare cmp = nullptr;
+    if (field == 1) {
+        cmp = cmpById;
+    } else if (field == 2) {
+        cmp = cmpByName;
+    } else if (field == 3) {
+        cmp = cmpByPrice;
+    } else {
+        cmp = cmpByStock;
+    }
+
+    sortList(head, cmp, order == 1);
+    dirty = true;                     // 排序改变了数据顺序，标记为未保存
+
+    printList(head);
+    showTip(true, "排序完成");
 }
