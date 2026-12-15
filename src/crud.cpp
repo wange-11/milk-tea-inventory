@@ -5,13 +5,16 @@
 //       键盘输入（readInt 等，接口已在 product.h 冻结）。
 // 进度：按方案阶段化实现——12/11 交付 queryById、queryAll；
 //       12/13 补齐 queryByName/queryByStockRange/menuQuery，查询完整；
-//       addProduct/deleteProduct/updateProduct 于 12/14-12/15 补齐。
+//       12/14-12/15 交付 addProduct/deleteProduct/updateProduct，本文件完整。
 // ============================================================
 
 #include "../include/product.h"
 
+#include <cfloat>
 #include <climits>
+#include <iomanip>
 #include <iostream>
+#include <sstream>
 #include <string>
 
 // 按编号精确查询：读入编号 -> findById 定位结点 -> 打印单条。
@@ -134,4 +137,129 @@ void menuQuery(LinkList head) {
         pauseScreen();
         clearScreen();
     }
+}
+
+// 增加商品：依次读编号、名称、单价、库存，全部合法才尾插。
+// 编号唯一性由本函数负责（insertTail 不查重）：先 findById 预检，
+// 重复直接失败返回，绝不插入。成功后置 dirty，提醒主循环退出前保存。
+void addProduct(LinkList head, bool& dirty) {
+    int id = 0;
+    if (!readInt("请输入新商品编号（大于 0）：", 1, INT_MAX, id)) {
+        showTip(false, "输入无效或已关闭，取消增加");
+        return;
+    }
+    if (findById(head, id) != nullptr) {
+        showTip(false, "编号 " + std::to_string(id) + " 已存在，增加失败");
+        return;
+    }
+    std::string name;
+    if (!readName("请输入商品名（非空、无空格、不超过 20 字符）：", name)) {
+        showTip(false, "输入无效或已关闭，取消增加");
+        return;
+    }
+    double price = 0.0;
+    if (!readDouble("请输入单价（不小于 0）：", 0.0, DBL_MAX, price)) {
+        showTip(false, "输入无效或已关闭，取消增加");
+        return;
+    }
+    int stock = 0;
+    if (!readInt("请输入库存（不小于 0）：", 0, INT_MAX, stock)) {
+        showTip(false, "输入无效或已关闭，取消增加");
+        return;
+    }
+    insertTail(head, Product{id, name, price, stock});
+    dirty = true;
+    showTip(true, "已增加商品「" + name + "」（编号 " + std::to_string(id) + "）");
+}
+
+// 删除商品：按编号定位后先展示商品，再二次确认，防止误删。
+// 确认后才调 deleteById 并置 dirty；取消或 EOF 都不动链表。
+// 注意：deleteById 会释放结点，商品名必须在删除前取出，删后不得再读结点。
+void deleteProduct(LinkList head, bool& dirty) {
+    int id = 0;
+    if (!readInt("请输入要删除的商品编号：", 1, INT_MAX, id)) {
+        showTip(false, "输入无效或已关闭，取消删除");
+        return;
+    }
+    Node* node = findById(head, id);
+    if (!node) {
+        showTip(false, "未找到编号为 " + std::to_string(id) + " 的商品，无法删除");
+        return;
+    }
+    std::cout << "即将删除的商品：" << std::endl;
+    printHeader();
+    printProduct(node->data);
+    if (!askYesNo("确认删除该商品吗？（y 确认，其余取消）：")) {
+        showTip(false, "已取消删除，商品未改动");
+        return;
+    }
+    std::string name = node->data.name;  // 先留名：结点马上被释放，删后再读就是悬空指针
+    deleteById(head, id);
+    dirty = true;
+    showTip(true, "已删除商品「" + name + "」（编号 " + std::to_string(id) + "）");
+}
+
+// 修改商品：编号定位后逐项修改（名称/单价/库存），编号不可改。
+// 循环询问修改哪一项，可反复改多项，选 0 结束；每改成功一项置 dirty。
+// 中途 EOF 立即返回，已改的项保留（dirty 不回退）。
+void updateProduct(LinkList head, bool& dirty) {
+    int id = 0;
+    if (!readInt("请输入要修改的商品编号：", 1, INT_MAX, id)) {
+        showTip(false, "输入无效或已关闭，取消修改");
+        return;
+    }
+    Node* node = findById(head, id);
+    if (!node) {
+        showTip(false, "未找到编号为 " + std::to_string(id) + " 的商品，无法修改");
+        return;
+    }
+    Product& p = node->data;             // 直接引用结点数据域，改的就是链表里的商品
+    std::cout << "当前商品信息（编号不可修改）：" << std::endl;
+    printHeader();
+    printProduct(p);
+
+    while (true) {
+        std::cout << "\n可修改项：1 商品名  2 单价  3 库存  0 结束修改" << std::endl;
+        int item = -1;
+        if (!readInt("请选择要修改的项（0-3）：", 0, 3, item)) {
+            showTip(false, "输入无效或已关闭，结束修改");
+            return;
+        }
+        if (item == 0) break;
+
+        if (item == 1) {
+            std::string name;
+            if (!readName("请输入新商品名：", name)) {
+                showTip(false, "输入无效或已关闭，结束修改");
+                return;
+            }
+            p.name = name;
+            dirty = true;
+            showTip(true, "商品名已改为「" + name + "」");
+        } else if (item == 2) {
+            double price = 0.0;
+            if (!readDouble("请输入新单价（不小于 0）：", 0.0, DBL_MAX, price)) {
+                showTip(false, "输入无效或已关闭，结束修改");
+                return;
+            }
+            p.price = price;
+            dirty = true;
+            std::ostringstream oss;
+            oss << std::fixed << std::setprecision(2) << price;
+            showTip(true, "单价已改为 " + oss.str());
+        } else if (item == 3) {
+            int stock = 0;
+            if (!readInt("请输入新库存（不小于 0）：", 0, INT_MAX, stock)) {
+                showTip(false, "输入无效或已关闭，结束修改");
+                return;
+            }
+            p.stock = stock;
+            dirty = true;
+            showTip(true, "库存已改为 " + std::to_string(stock));
+        }
+        std::cout << "修改后的商品：" << std::endl;
+        printHeader();
+        printProduct(p);
+    }
+    showTip(true, "修改结束，编号 " + std::to_string(id) + " 的商品信息已更新");
 }
