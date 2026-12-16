@@ -126,3 +126,16 @@ void menuSort(LinkList head, bool& dirty) {
     printList(head);
     showTip(true, "排序完成");
 }
+
+// ===================== 统计与预警（占位，12/17 由本人实现） =====================
+// 12/16 联调阶段：主循环已经接上 6/7 号菜单，这里先给出占位实现，
+// 保证 1-5、8、9 号功能可以正常链接、运行和验收。12/17 用真实实现替换。
+void menuStat(LinkList head) {
+    (void)head;
+    showTip(false, "统计功能尚在开发中，12/17 完成后启用");
+}
+
+void lowStockAlert(LinkList head) {
+    (void)head;
+    showTip(false, "低库存预警尚在开发中，12/17 完成后启用");
+}
