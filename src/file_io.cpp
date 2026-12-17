@@ -107,6 +107,8 @@ bool saveToFile(LinkList head, const std::string& path) {
 }
 
 // 把原文件按字节复制为 .bak；二进制方式避免换行符被改写
+// 用显式 read/write 循环而不是 out << in.rdbuf()：
+// rdbuf 遇到 0 字节文件时一个字符都没写入，会给目标流置 failbit，导致空表备份被误判失败
 bool backupFile(const std::string& path) {
     std::ifstream in(path, std::ios::binary);
     if (!in) return false;
@@ -114,7 +116,13 @@ bool backupFile(const std::string& path) {
     std::ofstream out(path + ".bak", std::ios::binary);
     if (!out) return false;
 
-    out << in.rdbuf();
+    char buf[4096];
+    while (in) {
+        in.read(buf, sizeof(buf));
+        const std::streamsize n = in.gcount();
+        if (n > 0) out.write(buf, n);
+    }
+
     out.close();
     return !out.fail();
 }

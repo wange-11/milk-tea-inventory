@@ -76,20 +76,23 @@ bool readName(const std::string& prompt, std::string& name) {
     }
 }
 
-// 是 / 否确认：只看首字母 y/n，输入流结束按“否”处理
+// 是 / 否确认：与接口说明一致——接受 y/Y 为是，其余一律为否；输入流结束按“否”处理
+// 提示语若已以冒号结尾（如 crud 的“（y 确认，其余取消）：”），不再追加“（y/n）：”，避免出现两个冒号
 bool askYesNo(const std::string& prompt) {
-    std::string line;
-    while (true) {
-        std::cout << prompt << "（y/n）：";
-        if (!readLine(line)) return false;
+    std::cout << prompt;
+    const bool endsWithColon =
+        (!prompt.empty() && prompt.back() == ':') ||
+        (prompt.size() >= 3 && prompt.compare(prompt.size() - 3, 3, "：") == 0);
+    if (!endsWithColon) std::cout << "（y/n）：";
 
-        if (!line.empty()) {
-            const char c = line[0];
-            if (c == 'y' || c == 'Y') return true;
-            if (c == 'n' || c == 'N') return false;
-        }
-        std::cout << "【失败】请输入 y 或 n\n";
+    std::string line;
+    if (!readLine(line)) return false;
+
+    if (!line.empty()) {
+        const char c = line[0];
+        if (c == 'y' || c == 'Y') return true;
     }
+    return false;
 }
 
 // 暂停：等待用户按回车再继续
