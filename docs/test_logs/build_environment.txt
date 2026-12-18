@@ -1,0 +1,24 @@
+日期：2026-12-18
+被测源码：main 8b30c3e0187583afabae048b1a9a62c0de6cb6dc
+
+编译器：g++.exe (Rev7, Built by MSYS2 project) 16.2.0
+路径：C:\Users\34267\msys64\ucrt64\bin\g++.exe
+系统：Microsoft Windows 11 家庭版 中文版，10.0.26300，64 位
+
+整体构建（src 下 7 个源文件）：
+  -std=c++17 -Wall -Wextra -Wpedantic -O2 -Iinclude
+  结果：退出码 0，零错误、零警告
+  可执行文件：milk_tea.exe，134078 字节
+  SHA-256：24396c507b60ab68660918f5cc684dd9087a58cd91c6e2b516676a97cee1f7bd
+
+内存与边界复查测试：
+  -std=c++17 -Wall -Wextra -Wpedantic -g -O0 -Iinclude
+  源：tests/memory_boundary_review.cpp、src/list_core.cpp、src/display.cpp、src/input_util.cpp、src/crud.cpp
+  结果：编译退出码 0，零错误、零警告；运行退出码 0
+  原始输出：
+    All memory and boundary review checks passed.
+    live_blocks_baseline=0 live_blocks_final=0 new_calls=72 delete_calls=72
+
+功能用例执行器：
+  python tests/run_functional_58.py --exe <本次编译的 milk_tea.exe>
+  动态用例 57/57 通过；第 48 条按定义作静态核查，符合。
