@@ -127,15 +127,84 @@ void menuSort(LinkList head, bool& dirty) {
     showTip(true, "排序完成");
 }
 
-// ===================== 统计与预警（占位，12/17 由本人实现） =====================
-// 12/16 联调阶段：主循环已经接上 6/7 号菜单，这里先给出占位实现，
-// 保证 1-5、8、9 号功能可以正常链接、运行和验收。12/17 用真实实现替换。
+// ===================== 统计信息 =====================
+// 一次遍历求全部统计量：种类数、库存总件数、库存总价值、平均单价、
+// 缺货数，以及单价最高/最低、库存最多/最少的 4 个极值商品。
 void menuStat(LinkList head) {
-    (void)head;
-    showTip(false, "统计功能尚在开发中，12/17 完成后启用");
+    if (isEmpty(head)) {
+        showTip(false, "暂无商品，无法统计");
+        return;
+    }
+
+    int count = 0;              // 种类数
+    int totalStock = 0;         // 库存总件数
+    int outOfStock = 0;         // 缺货商品数（stock == 0）
+    double totalValue = 0.0;    // 库存总价值 = Σ 单价 × 库存
+    double totalPrice = 0.0;    // 单价之和，用于求平均单价
+
+    Node* maxPrice = nullptr;   // 单价最高的商品
+    Node* minPrice = nullptr;   // 单价最低的商品
+    Node* maxStock = nullptr;   // 库存最多的商品
+    Node* minStock = nullptr;   // 库存最少的商品
+
+    for (Node* p = head->next; p != nullptr; p = p->next) {
+        ++count;
+        totalStock += p->data.stock;
+        totalValue += p->data.price * p->data.stock;
+        totalPrice += p->data.price;
+        if (p->data.stock == 0) {
+            ++outOfStock;
+        }
+        if (maxPrice == nullptr || p->data.price > maxPrice->data.price) {
+            maxPrice = p;
+        }
+        if (minPrice == nullptr || p->data.price < minPrice->data.price) {
+            minPrice = p;
+        }
+        if (maxStock == nullptr || p->data.stock > maxStock->data.stock) {
+            maxStock = p;
+        }
+        if (minStock == nullptr || p->data.stock < minStock->data.stock) {
+            minStock = p;
+        }
+    }
+
+    std::cout << "\n-- 统计信息 --\n";
+    std::cout << "商品种类数：" << count << "\n";
+    std::cout << "库存总件数：" << totalStock << "\n";
+    std::cout << "库存总价值：" << formatPrice(totalValue) << "\n";
+    std::cout << "平均单价  ：" << formatPrice(totalPrice / count) << "\n";
+    std::cout << "缺货商品数：" << outOfStock << "\n";
+    std::cout << "单价最高  ：" << maxPrice->data.name << "（" << formatPrice(maxPrice->data.price) << "）\n";
+    std::cout << "单价最低  ：" << minPrice->data.name << "（" << formatPrice(minPrice->data.price) << "）\n";
+    std::cout << "库存最多  ：" << maxStock->data.name << "（" << maxStock->data.stock << "）\n";
+    std::cout << "库存最少  ：" << minStock->data.name << "（" << minStock->data.stock << "）\n";
+    showTip(true, "统计完成");
 }
 
+// ===================== 低库存预警（特色功能） =====================
+// 遍历单链表，列出所有库存小于 5 的商品；没有则提示“暂无低库存商品”。
 void lowStockAlert(LinkList head) {
-    (void)head;
-    showTip(false, "低库存预警尚在开发中，12/17 完成后启用");
+    const int LIMIT = 5;        // 低库存阈值
+    int hit = 0;
+
+    // 先数一遍是否有命中，避免表头打印了却没内容
+    for (Node* p = head->next; p != nullptr; p = p->next) {
+        if (p->data.stock < LIMIT) {
+            ++hit;
+        }
+    }
+
+    if (hit == 0) {
+        showTip(true, "暂无低库存商品");
+        return;
+    }
+
+    printHeader();
+    for (Node* p = head->next; p != nullptr; p = p->next) {
+        if (p->data.stock < LIMIT) {
+            printProduct(p->data);
+        }
+    }
+    showTip(true, "共 " + std::to_string(hit) + " 种低库存商品");
 }
