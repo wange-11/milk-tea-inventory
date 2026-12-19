@@ -1,5 +1,5 @@
-日期：2026-12-18
-被测源码：main 8b30c3e0187583afabae048b1a9a62c0de6cb6dc
+功能回归日期：2026-12-19
+被测源码：main 5aba917da8c53191423dd8c9fda69cd674860ecd（已合入第 7 章交付的 M3 当前代码）
 
 编译器：g++.exe (Rev7, Built by MSYS2 project) 16.2.0
 路径：C:\Users\34267\msys64\ucrt64\bin\g++.exe
@@ -8,10 +8,10 @@
 整体构建（src 下 7 个源文件）：
   -std=c++17 -Wall -Wextra -Wpedantic -O2 -Iinclude
   结果：退出码 0，零错误、零警告
-  可执行文件：milk_tea.exe，134078 字节
-  SHA-256：24396c507b60ab68660918f5cc684dd9087a58cd91c6e2b516676a97cee1f7bd
+  可执行文件：milk_tea_m3.exe，134942 字节
+  SHA-256：5131e52baebd407e9203c2b0ddf0fc6b80784e4990cbb65fdf1391c1fb11d785
 
-内存与边界复查测试：
+内存与边界复查测试（12/18 于 main 8b30c3e 上执行；此后 list_core 等被复查模块未改动）：
   -std=c++17 -Wall -Wextra -Wpedantic -g -O0 -Iinclude
   源：tests/memory_boundary_review.cpp、src/list_core.cpp、src/display.cpp、src/input_util.cpp、src/crud.cpp
   结果：编译退出码 0，零错误、零警告；运行退出码 0

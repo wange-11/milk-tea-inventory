@@ -1,7 +1,7 @@
-# 功能测试截图索引（12/18，58 条）
+# 功能测试截图索引（12/19 最终回归，58 条）
 
-> 执行人：赖嘉豪。环境：Windows 11、g++ 16.2.0（MinGW-w64）。被测可执行文件由 main 分支 `8b30c3e` 源码以 `-std=c++17 -Wall -Wextra -Wpedantic -O2` 编译，编译零警告。
-> 被测 `milk_tea.exe` 的 SHA-256：`24396c507b60ab68660918f5cc684dd9087a58cd91c6e2b516676a97cee1f7bd`。
+> 执行人：赖嘉豪。环境：Windows 11、g++ 16.2.0（MinGW-w64）。被测可执行文件由 main 分支 `5aba917` 源码以 `-std=c++17 -Wall -Wextra -Wpedantic -O2` 编译，编译零警告。
+> 被测 `milk_tea.exe` 的 SHA-256：`5131e52baebd407e9203c2b0ddf0fc6b80784e4990cbb65fdf1391c1fb11d785`。
 
 ## 执行与留档口径
 
