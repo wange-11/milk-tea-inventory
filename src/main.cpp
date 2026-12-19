@@ -1,5 +1,8 @@
 #include "../include/product.h"
 
+#ifdef _WIN32
+#include <io.h>
+#endif
 #include <cstdlib>
 #include <iostream>
 #include <string>
@@ -87,7 +90,10 @@ void runSystem(LinkList head, const std::string& path) {
 
 int main() {
 #ifdef _WIN32
-    std::system("chcp 65001 > nul");   // 控制台切到 UTF-8，避免中文乱码
+    // 只有交互式控制台才切代码页；标准输入被重定向或走管道时，system("chcp ...") 会把输入吞掉
+    if (_isatty(_fileno(stdin))) {
+        std::system("chcp 65001 > nul");
+    }
 #endif
 
     std::cout << "欢迎使用奶茶店商品库存管理系统\n";
