@@ -54,8 +54,12 @@ milktea/
 ├── data/
 │   └── products.txt     样例数据
 ├── tests/
-│   └── bad_data.txt     容错测试数据
-├── docs/                场景定义书、接口说明、测试用例表、开发日志
+│   ├── bad_data.txt     容错测试数据
+│   ├── run_functional_58.py        58 条功能用例的自动执行脚本
+│   ├── memory_boundary_review.cpp  内存与边界复查程序
+│   └── list_core_*.cpp             链表核心自测程序
+├── docs/                场景定义书、接口说明、功能模块图与函数清单、测试与调试记录、
+│                        开发日志、报告各章与附录、编译运行说明
 ├── build/               编译输出（已被 .gitignore 忽略）
 ├── CMakeLists.txt       CMake 构建脚本
 └── README.md
@@ -83,9 +87,11 @@ milktea/
 在仓库根目录执行：
 
 ```bash
-g++ -std=c++17 -Wall -Wextra -O2 src/*.cpp -o build/milktea.exe
+g++ -std=c++17 -Wall -Wextra -Wpedantic -O2 -static -Iinclude src/*.cpp -o build/milktea.exe
 ./build/milktea.exe
 ```
+
+`-static` 把 C++ 运行库静态链接进 exe，换一台没装 MinGW 的电脑也能直接运行；发布版就是按这条命令构建的。
 
 ### 5.3 方式二：Visual Studio（CMake）
 
@@ -115,19 +121,22 @@ MSVC 编译时必须带 `/utf-8`（`CMakeLists.txt` 中已配置），否则中�
 
 ### 5.6 编译验证记录
 
-| 编译方式 | 环境 | 结果 |
+| 编译方式 | 环境与命令 | 结果 |
 |---|---|---|
-| g++ | GCC 16.2（`-std=c++17 -Wall -Wextra`） | 组内验证通过 |
-| MSVC | Visual Studio 2026 / cl 14.52 | 12-09 本机验证：`src/list_core.cpp` 编译无警告 |
-| Dev-C++ | 未内置 MinGW | 需自行配置编译器 |
+| g++（组内全量构建） | GCC 16.2，`-std=c++17 -Wall -Wextra -Wpedantic -O2 -Iinclude` | 7 个源文件整体链接，零错误、零警告（12/18 全量测试所用构建） |
+| g++（发布版） | GCC 14.2（MinGW-W64 UCRT），另加 `-static` | 零错误、零警告；产物 `milktea.exe` 2,937,774 字节 |
+| MSVC | Visual Studio 2026 / cl 14.52，`/std:c++17 /utf-8 /EHsc /W3` | 12-09 起多次单文件与整体编译通过 |
+| Dev-C++ | 未内置 MinGW | 需自行配置编译器，或改用方式一、方式二 |
 
-> 完整链接需要一个 `src/main.cpp`（M1 阶段由梁原昊提交）；在此之前可用 `cl /c` 或 `g++ -c` 做单文件编译检查。
+发布版的编译器版本、构建命令与产物哈希见 [`docs/编译运行说明.md`](docs/编译运行说明.md)。
 
 ## 6. 样例数据
 
 `data/products.txt` 每行一条记录，字段顺序为「编号 商品名 单价 库存」，空格分隔：
 
 ```
+# 奶茶店商品样例数据
+# 格式：编号 名称 单价 库存
 1 珍珠奶茶 12.5 50
 2 柠檬水 8.0 3
 3 美式咖啡 15.0 20
@@ -135,3 +144,16 @@ MSVC 编译时必须带 `/utf-8`（`CMakeLists.txt` 中已配置），否则中�
 ```
 
 空行与 `#` 开头的注释行会被跳过；字段数不足或超出、数值为负、编号重复的行会被跳过并提示行号。
+
+## 7. 文档与里程碑
+
+- **设计文档**：`docs/场景定义书.md`、`docs/接口说明.md`、`docs/功能模块图与函数清单.md`
+- **测试与调试记录**：`docs/测试用例表.md`、`docs/功能测试执行记录.md`、`docs/容错测试记录.md`、
+  `docs/内存与边界复查记录.md`、`docs/代码走查记录.md`、`docs/联调记录.md`
+- **开发日志**：`docs/开发日志.md`
+- **报告**：`docs/报告章节_1.md`、`docs/报告章节_2.md`、`docs/报告章节_3.3_4.1.md`、
+  `docs/报告章节_6_调试问题.md`、`docs/报告章节_7.md`、
+  `docs/报告_附录1_小组分工与贡献表.md`、`docs/报告_附录2_AI使用说明.md`
+- **发布与运行**：`docs/编译运行说明.md`
+- **里程碑 tag**：`v0.1-m1`（12/12 设计阶段）、`v0.2-m2`（12/16 基础实现）、`v1.0-m3`（12/19 完整实现）；
+  最终提交以 `v1.0-final` 指向的 `main` 提交为准。
